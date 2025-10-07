@@ -1,0 +1,169 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Snail | Hunty Zombie",
+   Icon = 100537448011086,
+   LoadingTitle = "Rayfield Interface Suite",
+   LoadingSubtitle = "by Sirius",
+   ShowText = "Snail",
+   Theme = "Amethyst",
+
+   ToggleUIKeybind = "R",
+
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false,
+
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "huntyzombie", -- Create a custom folder for your hub/game
+      FileName = "zombiehub"
+   },
+
+   Discord = {
+      Enabled = true,
+      Invite = "24ekfndVsy",
+      RememberJoins = false -- Set this to false to make them join the discord every time they load it up
+   },
+
+   KeySystem = true,
+   KeySettings = {
+      Title = "Snail | Key",
+      Subtitle = "Key System",
+      Note = "Join the discord so you can get the script key, the key is temporary and only lasts 24 hours!",
+      FileName = "Snailkey",
+      SaveKey = true, -- The user's key will be saved, but if you change the key, they will be unable to use your script
+      GrabKeyFromSite = true, -- If this is true, set Key below to the RAW site you would like Rayfield to get the key from
+      Key = {"https://pastebin.com/raw/xcbTNhtR"}
+   }
+})
+
+local MainTab = Window:CreateTab("Home", nil)
+local MainSection = MainTab:CreateSection("Main")
+
+Rayfield:Notify({
+   Title = "Thank you for choosing Snail",
+   Content = "To continue updating the script, we need you to give us more ideas to implement in the script. To do so, join our Discord server.",
+   Duration = 5,
+   Image = nil,
+})
+
+local killAuraEnabled = false
+
+local function initializeKillAura()
+   local ReplicatedStorage = game:GetService("ReplicatedStorage")
+   local UserInputService = game:GetService("UserInputService")
+   local RunService = game:GetService("RunService")
+
+   local function M1_Type1()
+      local args = {
+         buffer.fromstring("\t\006\001"),
+         {
+            workspace:GetServerTimeNow()
+         }
+      }
+
+      pcall(function()
+         ReplicatedStorage:WaitForChild("ByteNetReliable"):FireServer(unpack(args))
+      end)
+   end
+
+   local function Type2()
+      local args = {
+         buffer.fromstring("\001)\000\001\000\002\000\003\000\004\000\005\000\006\000\a\000\b\000\t\000\n\000\v\000\f\000\r\000\014\000\015\000\016\000\017\000\018\000\020\000\024\000\026\000\027\000\028\000\029\000\030\000\031\000 \000!\000\"\000#\000$\000%\000&\000'\000(\000)\000*\000+\000,\000-\000.\000")
+      }
+
+      pcall(function()
+         ReplicatedStorage:WaitForChild("ByteNetQuery"):InvokeServer(unpack(args))
+      end)
+   end
+
+   local function performAttack()
+      M1_Type1()
+      Type2()
+   end
+
+   task.spawn(function()
+      while killAuraEnabled do
+         performAttack()
+         task.wait(0.001) -- Ajusta este valor según sea necesario
+      end
+   end)
+end
+
+local Toggle = MainTab:CreateToggle({
+   Name = "Kill Aura",
+   CurrentValue = false,
+   Flag = "aura",
+   Callback = function(Value)
+      killAuraEnabled = Value
+      if killAuraEnabled then
+         initializeKillAura()
+      else
+         print("Desactivado Kill Aura")
+      end
+   end,
+})
+
+-- Añadir la pestaña de Teletransporte
+local TeleportTab = Window:CreateTab("Teleport", 3) -- 3 represents the tab image, you can find these in the docs or use a custom image
+local TeleportSection = TeleportTab:CreateSection("Teleport")
+
+-- Lógica del Teletransporte
+local savedCFrame = nil
+local teleportButton = TeleportTab:CreateButton({
+   Name = "Guardar Posición (Tp)",
+   Callback = function()
+      local player = game.Players.LocalPlayer
+      if player and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+         savedCFrame = player.Character.HumanoidRootPart.CFrame
+         print("Posición guardada.")
+      else
+         print("No se pudo encontrar tu personaje.")
+      end
+   end
+})
+
+local teleportToButton = TeleportTab:CreateButton({
+   Name = "Teletransportar (Tp2)",
+   Callback = function()
+      local player = game.Players.LocalPlayer
+      if savedCFrame and player and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+         player.Character.HumanoidRootPart.CFrame = savedCFrame
+         print("Teletransportado a la posición guardada.")
+      else
+         print("Primero debes guardar una posición con el botón (Tp).")
+      end
+   end
+})
+
+-- Añadir la pestaña de Misc
+local MiscTab = Window:CreateTab("Misc", 5) -- 5 represents the tab image, you can find these in the docs or use a custom image
+local MiscSection = MiscTab:CreateSection("Misc")
+
+-- Opción para reducir gráficos
+local lowGraphicsToggle = MiscTab:CreateToggle({
+   Name = "Low Graphics",
+   CurrentValue = false,
+   Flag = "LowGraphics",
+   Callback = function(Value)
+      if Value then
+         -- Reducir gráficos al mínimo
+         settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+         for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Fire") or v:IsA("Smoke") or v:IsA("Sparkles") or v:IsA("Light") then
+               v.Enabled = false
+            end
+         end
+         print("Gráficos reducidos al mínimo.")
+      else
+         -- Restaurar gráficos a la configuración predeterminada
+         settings().Rendering.QualityLevel = Enum.QualityLevel.Level05
+         for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Fire") or v:IsA("Smoke") or v:IsA("Sparkles") or v:IsA("Light") then
+               v.Enabled = true
+            end
+         end
+         print("Gráficos restaurados a la configuración predeterminada.")
+      end
+   end,
+})
